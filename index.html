@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1a1a2e">
+    <title>Magnetometer</title>
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiTWFnbmV0b21ldGVyIiwic2hvcnRfbmFtZSI6Ik1hZyIsInN0YXJ0X3VybCI6Ii8iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImJhY2tncm91bmRfY29sb3IiOiIjMWExYTJlIiwidGhlbWVfY29sb3IiOiIjMWExYTJlIiwiaWNvbnMiOlt7InNyYyI6ImRhdGE6aW1hZ2Uvc3ZnK3htbCwlM0NzdmcgeG1sbnM9J2h0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnJyB2aWV3Qm94PScwIDAgMTAwIDEwMCclM0UlM0NyZWN0IGZpbGw9JyUyMzFhMWEyZScgd2lkdGg9JzEwMCcgaGVpZ2h0PScxMDAnLyUzRSUzQ3RleHQgeD0nNTAnIHk9JzU1JyBmb250LXNpemU9JzUwJyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmaWxsPSclMjMwMGZmYTAnJTNFTSUzQy90ZXh0JTNFJTNDL3N2ZyUzRSIsInNpemVzIjoiMTkyeDE5MiIsInR5cGUiOiJpbWFnZS9zdmcreG1sIn0seyJzcmMiOiJkYXRhOmltYWdlL3N2Zyt4bWwsJTNDc3ZnIHhtbG5zPSdodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2Zycgdmlld0JveD0nMCAwIDEwMCAxMDAnJTNFJTNDcmVjdCBmaWxsPSclMjMxYTFhMmUnIHdpZHRoPScxMDAnIGhlaWdodD0nMTAwJy8lM0UlM0N0ZXh0IHg9JzUwJyB5PSc1NScgZm9udC1zaXplPSc1MCcgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nJTIzMDBmZmEwJyUzRU0lM0MvdGV4dCUzRSUzQy9zdmclM0UiLCJzaXplcyI6IjUxMng1MTIiLCJ0eXBlIjoiaW1hZ2Uvc3ZnK3htbCJ9XX0=">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        h1 {
+            margin-bottom: 30px;
+            color: #00ffa0;
+        }
+        #status {
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        #readings {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+            max-width: 400px;
+        }
+        .axis {
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+        .axis-label {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        .axis.x .axis-label { color: #ff6b6b; }
+        .axis.y .axis-label { color: #4ecdc4; }
+        .axis.z .axis-label { color: #ffe66d; }
+        .value {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .bar-container {
+            height: 20px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        .bar {
+            height: 100%;
+            transition: width 0.1s ease;
+            position: absolute;
+        }
+        .axis.x .bar { background: #ff6b6b; }
+        .axis.y .bar { background: #4ecdc4; }
+        .axis.z .bar { background: #ffe66d; }
+        .bar.positive { left: 50%; transform-origin: left; }
+        .bar.negative { right: 50%; transform-origin: right; }
+        .unit {
+            font-size: 14px;
+            color: #aaa;
+            margin-top: 5px;
+        }
+        button {
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: #00ffa0;
+            color: #1a1a2e;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+    <h1>Magnetometer</h1>
+    <div id="status">Initializing...</div>
+    
+    <div id="readings">
+        <div class="axis x">
+            <div class="axis-label">X Axis</div>
+            <div class="value" id="x-value">0.0</div>
+            <div class="bar-container">
+                <div class="bar positive" id="x-bar" style="width: 0%"></div>
+            </div>
+            <div class="unit">μT (microtesla)</div>
+        </div>
+        
+        <div class="axis y">
+            <div class="axis-label">Y Axis</div>
+            <div class="value" id="y-value">0.0</div>
+            <div class="bar-container">
+                <div class="bar positive" id="y-bar" style="width: 0%"></div>
+            </div>
+            <div class="unit">μT (microtesla)</div>
+        </div>
+        
+        <div class="axis z">
+            <div class="axis-label">Z Axis</div>
+            <div class="value" id="z-value">0.0</div>
+            <div class="bar-container">
+                <div class="bar positive" id="z-bar" style="width: 0%"></div>
+            </div>
+            <div class="unit">μT (microtesla)</div>
+        </div>
+    </div>
+
+    <button id="startBtn">Start Reading</button>
+
+    <script>
+        const status = document.getElementById('status');
+        const startBtn = document.getElementById('startBtn');
+        const maxReading = 100; // μT for visualization scale
+
+        function updateAxis(axis, value) {
+            const valueEl = document.getElementById(`${axis}-value`);
+            const barEl = document.getElementById(`${axis}-bar`);
+            
+            valueEl.textContent = value.toFixed(1);
+            
+            const absValue = Math.abs(value);
+            const percentage = Math.min((absValue / maxReading) * 50, 50);
+            
+            if (value >= 0) {
+                barEl.className = 'bar positive';
+                barEl.style.width = percentage + '%';
+            } else {
+                barEl.className = 'bar negative';
+                barEl.style.width = percentage + '%';
+            }
+        }
+
+        async function startMagnetometer() {
+            try {
+                if (!('Magnetometer' in window)) {
+                    status.textContent = 'Magnetometer API not supported on this device';
+                    return;
+                }
+
+                const sensor = new Magnetometer({ frequency: 60 });
+                
+                sensor.addEventListener('reading', () => {
+                    updateAxis('x', sensor.x || 0);
+                    updateAxis('y', sensor.y || 0);
+                    updateAxis('z', sensor.z || 0);
+                    status.textContent = 'Reading magnetometer...';
+                });
+
+                sensor.addEventListener('error', (event) => {
+                    status.textContent = 'Error: ' + event.error.message;
+                });
+
+                await sensor.start();
+                startBtn.style.display = 'none';
+                
+            } catch (error) {
+                if (error.name === 'NotAllowedError') {
+                    status.textContent = 'Permission denied. Please allow sensor access.';
+                } else {
+                    status.textContent = 'Error: ' + error.message;
+                }
+            }
+        }
+
+        startBtn.addEventListener('click', startMagnetometer);
+
+        // Check for magnetometer support on load
+        if ('Magnetometer' in window) {
+            status.textContent = 'Ready. Click Start to begin.';
+        } else {
+            status.textContent = 'Magnetometer not supported on this device';
+            startBtn.disabled = true;
+        }
+
+        // Register service worker for PWA
+        if ('serviceWorker' in navigator) {
+            const swCode = `
+                self.addEventListener('install', (e) => {
+                    e.waitUntil(
+                        caches.open('mag-v1').then((cache) => {
+                            return cache.addAll(['/']);
+                        })
+                    );
+                });
+                self.addEventListener('fetch', (e) => {
+                    e.respondWith(
+                        caches.match(e.request).then((response) => {
+                            return response || fetch(e.request);
+                        })
+                    );
+                });
+            `;
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            const swURL = URL.createObjectURL(blob);
+            navigator.serviceWorker.register(swURL);
+        }
+    </script>
+</body>
+</html>
